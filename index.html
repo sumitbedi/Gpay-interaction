@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   :root {
-    /* Light (kept available via [data-theme="light"]) */
+    /* Light (default) */
     --bg-page-light: oklch(96% 0.005 270);
     --surface-light: oklch(100% 0 0);
     --ink-light: oklch(20% 0.01 270);
@@ -35,26 +35,7 @@
     --shield-dark: oklch(70% 0.14 255);            /* lifted blue for dark contrast */
     --skeleton-dark: oklch(36% 0.005 270);
 
-    /* Active theme = dark by default */
-    --bg-page: var(--bg-page-dark);
-    --surface: var(--surface-dark);
-    --ink: var(--ink-dark);
-    --ink-soft: var(--ink-soft-dark);
-    --ink-faint: var(--ink-faint-dark);
-    --line: var(--line-dark);
-    --chip: var(--chip-dark);
-    --avatar-bg: var(--avatar-bg-dark);
-    --shadow-lg: var(--shadow-lg-dark);
-    --shield: var(--shield-dark);
-    --skeleton: var(--skeleton-dark);
-    --note-shadow-1: oklch(0% 0 0 / 0.45);
-    --note-shadow-2: oklch(0% 0 0 / 0.25);
-
-    --accent: oklch(75% 0.14 255);                 /* #8AB4F8 */
-    --font-sans: "Google Sans", "Google Sans Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  }
-
-  [data-theme="light"] {
+    /* Active theme = light by default */
     --bg-page: var(--bg-page-light);
     --surface: var(--surface-light);
     --ink: var(--ink-light);
@@ -68,7 +49,26 @@
     --skeleton: var(--skeleton-light);
     --note-shadow-1: oklch(20% 0.01 270 / 0.12);
     --note-shadow-2: oklch(20% 0.01 270 / 0.05);
+
     --accent: oklch(58% 0.18 255);
+    --font-sans: "Google Sans", "Google Sans Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg-page: var(--bg-page-dark);
+    --surface: var(--surface-dark);
+    --ink: var(--ink-dark);
+    --ink-soft: var(--ink-soft-dark);
+    --ink-faint: var(--ink-faint-dark);
+    --line: var(--line-dark);
+    --chip: var(--chip-dark);
+    --avatar-bg: var(--avatar-bg-dark);
+    --shadow-lg: var(--shadow-lg-dark);
+    --shield: var(--shield-dark);
+    --skeleton: var(--skeleton-dark);
+    --note-shadow-1: oklch(0% 0 0 / 0.45);
+    --note-shadow-2: oklch(0% 0 0 / 0.25);
+    --accent: oklch(75% 0.14 255);                 /* #8AB4F8 */
   }
 
   * { box-sizing: border-box; }
@@ -706,23 +706,24 @@
     amountInput.focus();
   });
 
-  // Theme toggle. Default = dark (GPay India). Persist across reloads.
+  // Theme toggle. Default = light. Persist across reloads.
   const themeToggle = document.getElementById("themeToggle");
   const stored = localStorage.getItem("gpay-theme");
-  if (stored === "light") document.documentElement.setAttribute("data-theme", "light");
+  if (stored === "dark") document.documentElement.setAttribute("data-theme", "dark");
   function syncToggleIcon() {
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    themeToggle.textContent = isLight ? "☾" : "☀";
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    // Show the icon for the theme you'd switch TO
+    themeToggle.textContent = isDark ? "☀" : "☾";
   }
   syncToggleIcon();
   themeToggle.addEventListener("click", () => {
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    if (isLight) {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (isDark) {
       document.documentElement.removeAttribute("data-theme");
-      localStorage.setItem("gpay-theme", "dark");
-    } else {
-      document.documentElement.setAttribute("data-theme", "light");
       localStorage.setItem("gpay-theme", "light");
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("gpay-theme", "dark");
     }
     syncToggleIcon();
   });

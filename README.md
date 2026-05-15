@@ -20,7 +20,7 @@ This is a one-pager exploring what happens when the digital amount is made tangi
 - Real SVG assets for ₹10, ₹20, ₹50, ₹100, ₹200, ₹500 notes and ₹1, ₹2, ₹5 coins.
 - Greedy denomination breakdown: ₹179 becomes ₹100 + ₹50 + ₹20 + ₹5 + ₹2 + ₹2.
 - Consecutive same-denomination items collapse: ten ₹500 notes read as "₹500 × 10".
-- Dark mode by default (matches real GPay India). Light mode via the toggle.
+- Light and dark themes (dark uses real GPay India colors). Toggle in the top-right.
 - Independent click-to-cycle for the notes group and the coins group.
 - Soft, paper-like motion. Long ease-out curves, no bouncy easing.
 
