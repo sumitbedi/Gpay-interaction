@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>GPay · Pay with denominations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Light (kept available via [data-theme="light"]) */
+    --bg-page-light: oklch(96% 0.005 270);
+    --surface-light: oklch(100% 0 0);
+    --ink-light: oklch(20% 0.01 270);
+    --ink-soft-light: oklch(45% 0.01 270);
+    --ink-faint-light: oklch(65% 0.008 270);
+    --line-light: oklch(92% 0.004 270);
+    --chip-light: oklch(96% 0.004 270);
+    --avatar-bg-light: oklch(92% 0.003 270);
+    --shadow-lg-light: 0 6px 24px oklch(20% 0.01 270 / 0.08), 0 24px 60px oklch(20% 0.01 270 / 0.10);
+    --shield-light: oklch(50% 0.16 260);
+    --skeleton-light: oklch(90% 0.006 270);
+
+    /* Dark (GPay India default — #1F1F1F surface, #E3E3E3 ink, #2D2E30 elevated, #8AB4F8 accent) */
+    --bg-page-dark: oklch(25% 0.005 270);
+    --surface-dark: oklch(24% 0.004 270);          /* #1F1F1F-ish */
+    --ink-dark: oklch(92% 0.003 270);              /* #E3E3E3 */
+    --ink-soft-dark: oklch(68% 0.008 260);         /* #9AA0A6 */
+    --ink-faint-dark: oklch(55% 0.008 260);
+    --line-dark: oklch(32% 0.005 270);
+    --chip-dark: oklch(30% 0.005 270);             /* elevated surface */
+    --avatar-bg-dark: oklch(34% 0.005 270);
+    --shadow-lg-dark: 0 6px 24px oklch(0% 0 0 / 0.5), 0 24px 60px oklch(0% 0 0 / 0.55);
+    --shield-dark: oklch(70% 0.14 255);            /* lifted blue for dark contrast */
+    --skeleton-dark: oklch(36% 0.005 270);
+
+    /* Active theme = dark by default */
+    --bg-page: var(--bg-page-dark);
+    --surface: var(--surface-dark);
+    --ink: var(--ink-dark);
+    --ink-soft: var(--ink-soft-dark);
+    --ink-faint: var(--ink-faint-dark);
+    --line: var(--line-dark);
+    --chip: var(--chip-dark);
+    --avatar-bg: var(--avatar-bg-dark);
+    --shadow-lg: var(--shadow-lg-dark);
+    --shield: var(--shield-dark);
+    --skeleton: var(--skeleton-dark);
+    --note-shadow-1: oklch(0% 0 0 / 0.45);
+    --note-shadow-2: oklch(0% 0 0 / 0.25);
+
+    --accent: oklch(75% 0.14 255);                 /* #8AB4F8 */
+    --font-sans: "Google Sans", "Google Sans Text", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg-page: var(--bg-page-light);
+    --surface: var(--surface-light);
+    --ink: var(--ink-light);
+    --ink-soft: var(--ink-soft-light);
+    --ink-faint: var(--ink-faint-light);
+    --line: var(--line-light);
+    --chip: var(--chip-light);
+    --avatar-bg: var(--avatar-bg-light);
+    --shadow-lg: var(--shadow-lg-light);
+    --shield: var(--shield-light);
+    --skeleton: var(--skeleton-light);
+    --note-shadow-1: oklch(20% 0.01 270 / 0.12);
+    --note-shadow-2: oklch(20% 0.01 270 / 0.05);
+    --accent: oklch(58% 0.18 255);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-page);
+    color: var(--ink);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Phone frame — pin to top so the head never crops. Bottom may overflow viewport on short screens; that's fine. */
+  .phone {
+    width: 420px;
+    aspect-ratio: 9 / 19.5;
+    background: var(--surface);
+    border-radius: 44px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .status .right { display: inline-flex; gap: 6px; align-items: center; }
+  .status svg { display: block; }
+
+  .topbar {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 8px 20px 0;
+    color: var(--ink-soft);
+  }
+  .topbar .brand {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) translateY(4px);
+    height: 22px;
+    width: auto;
+    display: block;
+    opacity: 0.95;
+  }
+  .topbar .dots {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .topbar .dots::before {
+    content: "";
+    width: 4px; height: 4px; border-radius: 999px;
+    background: var(--ink-soft);
+    box-shadow: 8px 0 var(--ink-soft), -8px 0 var(--ink-soft);
+  }
+
+  /* Header — now sits between the denoms area and the amount */
+  .header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 24px;
+    margin-top: 8px;
+  }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 999px;
+    overflow: hidden;
+    background: var(--avatar-bg);
+    display: grid; place-items: center;
+    box-shadow: 0 2px 6px oklch(0% 0 0 / 0.12);
+  }
+  .avatar .letter {
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1;
+    letter-spacing: 0;
+    user-select: none;
+  }
+  .name {
+    font-size: 16px;
+    margin-top: 4px;
+  }
+  .name b { font-weight: 700; }
+  .name span { color: var(--ink-soft); font-weight: 500; }
+  .meta {
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    margin-top: 1px;
+  }
+  .meta .phone-num em {
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+  }
+
+  /* Stage layout: denoms (top) → header → amount → breakdown → note chip */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 28px;
+    min-height: 0;
+  }
+
+  .denoms {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    flex: 0 0 auto;
+  }
+
+  .denoms .note,
+  .denoms .coin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    will-change: transform, opacity, filter;
+    transform-origin: 50% 60%;
+    filter:
+      drop-shadow(0 6px 14px var(--note-shadow-1))
+      drop-shadow(0 2px 5px var(--note-shadow-2));
+    opacity: 0;
+    cursor: pointer;
+    /* Long, soft ease — feels like paper settling, not a UI tween. */
+    transition:
+      transform 780ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 520ms cubic-bezier(0.33, 1, 0.68, 1),
+      filter 600ms ease-out;
+  }
+  .denoms img {
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .denoms .note img { height: 70px; width: auto; border-radius: 6px; }
+  .denoms .coin img { height: 46px; width: 46px; }
+
+  /* Amount */
+  .amount-wrap {
+    display: flex; align-items: baseline; justify-content: center;
+    gap: 4px;
+    margin-top: 14px;
+    width: 100%;
+    flex: 0 0 auto;
+  }
+  .amount-wrap .rupee {
+    font-size: 32px;
+    color: var(--ink);
+    font-weight: 400;
+    line-height: 1;
+    transform: translateY(-20px);
+  }
+  .amount-input {
+    font-family: inherit;
+    font-size: 72px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--ink);
+    border: 0;
+    outline: 0;
+    background: transparent;
+    width: 1ch;
+    min-width: 1ch;
+    text-align: left;
+    padding: 0;
+    caret-color: var(--accent);
+    letter-spacing: -2px;
+  }
+  .amount-input::-webkit-outer-spin-button,
+  .amount-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .amount-input[type=number] { -moz-appearance: textfield; }
+  .amount-input::placeholder { color: var(--ink-faint); opacity: 0.5; }
+
+  .breakdown {
+    font-size: 13px;
+    color: var(--ink-faint);
+    min-height: 18px;
+    letter-spacing: 0.1px;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 200ms ease-out;
+    margin-top: 6px;
+    padding: 0 32px;
+    text-align: center;
+    line-height: 1.4;
+    max-width: 100%;
+  }
+
+  .note-chip {
+    margin-top: 14px;
+    background: var(--chip);
+    color: var(--ink-soft);
+    border: 0;
+    border-radius: 14px;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    min-width: 110px;
+    text-align: center;
+    cursor: text;
+  }
+
+  .secure {
+    margin-top: auto;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 16px 24px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 24px oklch(0% 0 0 / 0.15);
+  }
+  .secure .shield { width: 32px; height: 32px; flex: 0 0 auto; }
+  .secure .label { font-size: 15px; color: var(--ink); }
+
+  .home-indicator {
+    position: absolute;
+    bottom: 8px; left: 50%;
+    transform: translateX(-50%);
+    width: 130px; height: 5px;
+    border-radius: 999px;
+    background: var(--ink);
+    opacity: 0.85;
+  }
+
+  .hint {
+    color: var(--ink-soft);
+    font-size: 12px;
+    margin-top: 18px;
+    text-align: center;
+    max-width: 420px;
+    line-height: 1.5;
+  }
+  .hint kbd {
+    font-family: inherit;
+    font-size: 11px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    color: var(--ink);
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    position: fixed;
+    top: 18px; right: 18px;
+    width: 36px; height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    display: grid; place-items: center;
+    font-family: inherit;
+    font-size: 16px;
+    transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+    z-index: 10;
+  }
+  .theme-toggle:hover { opacity: 0.85; }
+
+  .disclaimer {
+    color: var(--ink-faint);
+    font-size: 11px;
+    margin-top: 10px;
+    text-align: center;
+    opacity: 0.7;
+    letter-spacing: 0.1px;
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☀</button>
+
+<div class="phone" aria-label="GPay payment screen demo">
+  <div class="status">
+    <span>9:41</span>
+    <span class="right" aria-hidden="true">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><rect x="0" y="7" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="0.5" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.5" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="0.5" fill="currentColor"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M8 10.5a1 1 0 100-2 1 1 0 000 2zM3.6 6.7l1.3 1.3a4.4 4.4 0 016.2 0l1.3-1.3a6.3 6.3 0 00-8.8 0zM.7 3.8l1.3 1.3a8.5 8.5 0 0112 0l1.3-1.3a10.3 10.3 0 00-14.6 0z" fill="currentColor"/></svg>
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0.5" y="0.5" width="22" height="11" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="19" height="8" rx="1.5" fill="currentColor"/><rect x="23.5" y="4" width="1.5" height="4" rx="0.5" fill="currentColor"/></svg>
+    </span>
+  </div>
+
+  <div class="topbar">
+    <img class="brand" src="google-pay-icon.svg" alt="Google Pay" />
+    <div class="dots" aria-label="More"></div>
+  </div>
+
+  <div class="stage">
+    <div class="denoms" id="denoms" aria-hidden="true"></div>
+
+    <div class="header">
+      <div class="avatar" aria-hidden="true"><span class="letter">P</span></div>
+      <div class="name"><b>Paying</b> <span>Pittala Manichander</span></div>
+      <div class="meta">
+        <div class="phone-num">+91 <em>98765 43210</em></div>
+        <div>Banking name: Pittala Manichander</div>
+      </div>
+    </div>
+
+    <div class="amount-wrap">
+      <span class="rupee">₹</span><input class="amount-input" id="amount" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0" autocomplete="off" />
+    </div>
+
+    <div class="breakdown" id="breakdown"></div>
+
+    <input class="note-chip" id="note" placeholder="Add a note" maxlength="40" />
+  </div>
+
+  <div class="secure">
+    <svg class="shield" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M18 3l13 4v9c0 8.5-5.5 14.5-13 17C10.5 30.5 5 24.5 5 16V7l13-4z" fill="var(--shield)"/>
+      <rect x="15.5" y="14" width="5" height="5" rx="0.6" fill="none" stroke="white" stroke-width="1.4"/>
+      <path d="M16.5 14V12.6a1.5 1.5 0 013 0V14" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="label" id="secureLabel">Paying Pittala Manichander ₹0</div>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+
+<div class="hint">
+  Type any amount up to <kbd>9999</kbd>. Try <kbd>500</kbd>, <kbd>770</kbd>, <kbd>1280</kbd>, or <kbd>2579</kbd>.
+</div>
+
+<div class="disclaimer">
+  Concept exploration. Not affiliated with Google or Google Pay.
+</div>
+
+<script>
+  const NOTE_ASSETS = {
+    500: "note-500.svg",
+    200: "note-200.svg",
+    100: "note-100.svg",
+    50:  "note-50.svg",
+    20:  "note-20.svg",
+    10:  "note-10.svg",
+  };
+  const COIN_ASSETS = {
+    5: "coin-5.svg",
+    2: "coin-2.svg",
+    1: "coin-1.svg",
+  };
+
+  const NOTE_VALUES = [500, 200, 100, 50, 20, 10];
+  const COIN_VALUES = [5, 2, 1];
+
+  function breakdown(amount) {
+    const notes = [];
+    const coins = [];
+    let r = amount;
+    for (const v of NOTE_VALUES) {
+      while (r >= v) { notes.push(v); r -= v; }
+    }
+    for (const v of COIN_VALUES) {
+      while (r >= v) { coins.push(v); r -= v; }
+    }
+    return { notes, coins };
+  }
+
+  const denoms = document.getElementById("denoms");
+  const amountInput = document.getElementById("amount");
+  const breakdownEl = document.getElementById("breakdown");
+  const secureLabel = document.getElementById("secureLabel");
+
+  let renderToken = 0;
+  let debounceTimer = null;
+
+  function clamp(v) {
+    if (Number.isNaN(v) || v < 0) return 0;
+    return Math.min(9999, Math.floor(v));
+  }
+
+  function fmtBreakdown(notes, coins) {
+    if (notes.length === 0 && coins.length === 0) return "";
+    // Group consecutive same-denomination items: ₹500 + ₹500 + ₹500 → ₹500 × 3
+    const parts = [];
+    const all = [...notes, ...coins];
+    let i = 0;
+    while (i < all.length) {
+      let j = i;
+      while (j < all.length && all[j] === all[i]) j++;
+      const count = j - i;
+      parts.push(count > 1 ? `₹${all[i]} × ${count}` : `₹${all[i]}`);
+      i = j;
+    }
+    return parts.join(" + ");
+  }
+
+  // Notes: each note shifted by a fixed step so previous notes' left edges show.
+  // Large step so two notes look CLEARLY distinct, not stacked.
+  function fanLayout(n) {
+    if (n === 0) return [];
+    if (n === 1) return [{ dx: 0, dy: 0, rot: -2 }];
+
+    const STEP_BY_N = { 2: 90, 3: 70, 4: 56, 5: 48, 6: 42, 7: 38, 8: 34, 9: 30 };
+    // For 10+ notes, tighten further but cap at 22px so the back-most notes still peek
+    const step = STEP_BY_N[n] || Math.max(22, 30 - (n - 9) * 1.5);
+    const totalSpan = step * (n - 1);
+    const startX = -totalSpan / 2;
+
+    const layout = [];
+    for (let i = 0; i < n; i++) {
+      const t = (i / (n - 1)) - 0.5; // -0.5 .. +0.5
+      layout.push({
+        dx: startX + i * step,
+        dy: Math.abs(t) * -5,
+        rot: t * 10, // ±5deg
+      });
+    }
+    return layout;
+  }
+
+  function coinLayout(n, notesCount) {
+    if (n === 0) return [];
+    const step = 38;
+    const totalSpan = step * (n - 1);
+    const startX = -totalSpan / 2;
+    const dy = notesCount > 0 ? 55 : 0;
+    const layout = [];
+    for (let i = 0; i < n; i++) {
+      layout.push({ dx: startX + i * step, dy, rot: 0 });
+    }
+    return layout;
+  }
+
+  function transformFor(layout, scale = 1) {
+    return `translate(-50%, -50%) translate(${layout.dx}px, ${layout.dy}px) rotate(${layout.rot}deg) scale(${scale})`;
+  }
+
+  function buildEl(kind, value) {
+    const el = document.createElement("div");
+    el.className = kind;
+    const img = new Image();
+    img.src = (kind === "note" ? NOTE_ASSETS : COIN_ASSETS)[value];
+    img.alt = "";
+    el.appendChild(img);
+    return el;
+  }
+
+  // -----------------------------------------------------------------
+  // Cycle controller. position[i] = current visual slot of element i.
+  // slot 0 = back, n-1 = front. On cycle: the front element moves to
+  // slot 0, all other elements increment their slot by 1.
+  // -----------------------------------------------------------------
+  function makeCycler(elements, layouts, baseZ) {
+    if (elements.length < 2) return null;
+    const position = elements.map((_, i) => i);
+
+    function paint(frontIndex = -1) {
+      elements.forEach((el, i) => {
+        const slot = position[i];
+        const layout = layouts[slot];
+        el.style.zIndex = String(baseZ + slot);
+        if (i === frontIndex) {
+          // Slower, gentler arc: rise, drift sideways slightly, settle.
+          // Two-stage transition with custom easing on each leg.
+          el.style.transition = "transform 420ms cubic-bezier(0.32, 0.72, 0.32, 1)";
+          const mid = `translate(-50%, -50%) translate(${layout.dx}px, ${layout.dy - 56}px) rotate(${layout.rot * 0.4}deg) scale(1.04)`;
+          el.style.transform = mid;
+          setTimeout(() => {
+            el.style.transition = "transform 620ms cubic-bezier(0.22, 1, 0.36, 1)";
+            el.style.transform = transformFor(layout);
+          }, 380);
+        } else {
+          // Non-front elements glide to their new slot with a smooth, slightly longer ease
+          el.style.transition = "transform 720ms cubic-bezier(0.22, 1, 0.36, 1)";
+          el.style.transform = transformFor(layout);
+        }
+      });
+    }
+
+    function cycle() {
+      const n = elements.length;
+      const frontSlot = n - 1;
+      const frontIndex = position.indexOf(frontSlot);
+      for (let i = 0; i < n; i++) {
+        position[i] = (i === frontIndex) ? 0 : position[i] + 1;
+      }
+      paint(frontIndex);
+    }
+
+    return cycle;
+  }
+
+  function render(amount) {
+    const my = ++renderToken;
+    const { notes, coins } = breakdown(amount);
+
+    breakdownEl.textContent = fmtBreakdown(notes, coins);
+    secureLabel.textContent = `Paying Pittala Manichander ₹${amount}`;
+
+    // Fade out & remove old children with a soft drift downward
+    const old = Array.from(denoms.children);
+    old.forEach((c, i) => {
+      c.style.transition = "transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 280ms cubic-bezier(0.4, 0, 0.2, 1)";
+      c.style.transitionDelay = `${i * 18}ms`;
+      c.style.opacity = "0";
+      c.style.transform = (c.style.transform || "") + " translate(0, 14px) scale(0.94)";
+    });
+    if (old.length > 0) setTimeout(() => old.forEach(c => c.remove()), 360);
+
+    setTimeout(() => {
+      if (my !== renderToken) return;
+      // Defensive cleanup
+      Array.from(denoms.children).forEach(c => c.remove());
+
+      if (notes.length === 0 && coins.length === 0) return;
+
+      const noteFan = fanLayout(notes.length);
+      const coinFan = coinLayout(coins.length, notes.length);
+
+      // Build & insert with a soft starting state — each note begins slightly
+      // below and below-shifted toward center, scaled down just a touch (not 0.7)
+      // so the "fade-in" reads as a drift, not a pop.
+      const noteEls = notes.map((v, i) => {
+        const el = buildEl("note", v);
+        el.style.transition = "none";
+        el.style.zIndex = String(100 + i);
+        el.style.opacity = "0";
+        // Start near final position but offset toward center & below
+        const lerp = 0.35; // 0 = at center, 1 = at final
+        const startDx = noteFan[i].dx * lerp;
+        const startDy = noteFan[i].dy + 22;
+        el.style.transform = `translate(-50%, -50%) translate(${startDx}px, ${startDy}px) rotate(${noteFan[i].rot * 0.4}deg) scale(0.92)`;
+        denoms.appendChild(el);
+        return el;
+      });
+
+      const coinEls = coins.map((v, i) => {
+        const el = buildEl("coin", v);
+        el.style.transition = "none";
+        el.style.zIndex = String(200 + i);
+        el.style.opacity = "0";
+        // Coins drift down from slightly above their final position
+        el.style.transform = `translate(-50%, -50%) translate(${coinFan[i].dx * 0.6}px, ${coinFan[i].dy - 18}px) scale(0.7)`;
+        denoms.appendChild(el);
+        return el;
+      });
+
+      // Commit start state, then enable transitions & animate to final positions
+      void denoms.offsetWidth;
+
+      // Larger gap between notes — feels like cards being laid down one at a time
+      const NOTE_STAGGER = 110;
+      const NOTE_START = 80;
+      noteEls.forEach((el, i) => {
+        el.style.transition = "";
+        setTimeout(() => {
+          el.style.opacity = "1";
+          el.style.transform = transformFor(noteFan[i]);
+        }, NOTE_START + i * NOTE_STAGGER);
+      });
+
+      const COIN_STAGGER = 95;
+      const COIN_START = NOTE_START + Math.max(0, noteEls.length) * NOTE_STAGGER + 80;
+      coinEls.forEach((el, i) => {
+        el.style.transition = "";
+        setTimeout(() => {
+          el.style.opacity = "1";
+          el.style.transform = transformFor(coinFan[i]);
+        }, COIN_START + i * COIN_STAGGER);
+      });
+
+      // Arm per-group cyclers after entry settles
+      const totalEntry = COIN_START + coinEls.length * COIN_STAGGER + 850;
+      setTimeout(() => {
+        if (my !== renderToken) return;
+        const noteCycle = makeCycler(noteEls, noteFan, 100);
+        const coinCycle = makeCycler(coinEls, coinFan, 200);
+        // Bind each element to its OWN group's cycler.
+        // Single notes / single coins stay clickable but inert (no cycle).
+        noteEls.forEach(el => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (noteCycle) noteCycle();
+          });
+        });
+        coinEls.forEach(el => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (coinCycle) coinCycle();
+          });
+        });
+      }, totalEntry);
+    }, old.length > 0 ? 380 : 0);
+  }
+
+  function handleInput() {
+    let raw = amountInput.value.replace(/\D/g, "");
+    if (raw.length > 4) raw = raw.slice(0, 4);
+    const v = clamp(parseInt(raw, 10) || 0);
+    amountInput.value = raw;
+    amountInput.style.width = Math.max(1, (raw || "0").length) + "ch";
+
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => render(v), 450);
+  }
+
+  amountInput.addEventListener("input", handleInput);
+  amountInput.addEventListener("focus", () => amountInput.select());
+
+  window.addEventListener("load", () => {
+    amountInput.style.width = "1ch";
+    amountInput.focus();
+  });
+
+  // Theme toggle. Default = dark (GPay India). Persist across reloads.
+  const themeToggle = document.getElementById("themeToggle");
+  const stored = localStorage.getItem("gpay-theme");
+  if (stored === "light") document.documentElement.setAttribute("data-theme", "light");
+  function syncToggleIcon() {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    themeToggle.textContent = isLight ? "☾" : "☀";
+  }
+  syncToggleIcon();
+  themeToggle.addEventListener("click", () => {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    if (isLight) {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.setItem("gpay-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+      localStorage.setItem("gpay-theme", "light");
+    }
+    syncToggleIcon();
+  });
+</script>
+
+</body>
+</html>
